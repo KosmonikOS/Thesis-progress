@@ -1,0 +1,37 @@
+name: employee-productivity
+channels: 
+  - conda-forge
+dependencies:
+  - python>=3.11,<3.12
+  - pip
+  - ipykernel>=6.0
+  - ipywidgets>=8.0
+  - jupyterlab
+  - rust # required by pyfixest
+  - libiconv # required by pyfixest
+  - llvm-openmp # required by R/fixest
+  - mypy>=1.19.0
+  - nbdime>=4.0.0
+  - nbqa>=1.9.0
+  - ruff>=0.15.0
+  # R-related dependencies
+  - r
+  - r-collapse
+  - r-cli
+  - r-dqrng
+  - r-dreamerr
+  - r-formula
+  - r-generics
+  - r-gtools
+  - r-lfe # no threading support for Apple Silicon
+  - r-numderiv
+  - r-rlang
+  - r-rcpparmadillo
+  - r-rcppeigen
+  - r-sandwich
+  - r-stringmagic
+  - r-zoo
+  - rpy2>=3.6.0
+  - pip:
+      - -e ".[dev]"
+  

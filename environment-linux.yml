@@ -1,0 +1,36 @@
+name: employee-productivity
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.11,<3.12
+  - pip
+  - ipykernel>=6.0
+  - ipywidgets>=8.0
+  - nbdime>=4.0.0
+  - nbqa>=1.9.0
+  - rust # required by pyfixest
+  # R-related dependencies
+  - r
+  - r-collapse
+  - r-cli
+  - r-dqrng
+  - r-dreamerr
+  - r-formula
+  - r-generics
+  - r-gtools
+  - r-lfe
+  - r-numderiv
+  - r-rlang
+  - r-rcpparmadillo
+  - r-rcppeigen
+  - r-sandwich
+  - r-stringmagic
+  - r-zoo
+  - rpy2>=3.6.0
+  # Intel-optimized builds
+  - intelpython3_core=2024.2.0 # includes numpy=1.26.4, scipy=1.15.2, mkl
+  - pip:
+      - -e ".[dev]"
+      # conda versions require incompatible libgcc 
+      - mypy>=1.19.0
+      - ruff>=0.15.0

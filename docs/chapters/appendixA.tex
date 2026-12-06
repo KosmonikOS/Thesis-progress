@@ -1,0 +1,243 @@
+\chapter{Derivations for the Model Assumptions}
+\label{chap:app_a}
+
+\section{The Slope at a Share}
+\label{sec:app_a1}
+
+This section derives the bias (\ref{eq:slope_bias}) of the predicted change from full time to the share $s$ when the slope is fixed at $s$, used in Section~\ref{sec:met322}.
+
+Suppose that (\ref{eq:line}) holds in every connected set, that the store, period and full-time manager effects of each set are known, that the residual $\varepsilon_{jt}$ has expectation zero in the store-periods at the share $s$, and that each manager observed at $s$ is observed there in the same number of store-periods. The argument is for one set, and the index of the set is omitted. With the slope fixed at $s$, the estimated share effect is the mean of $y_{jt} - \psi_j - \tau_t - s\,\alpha_{i(j,t)}$ over the store-periods at $s$. By (\ref{eq:line}), each term of this mean equals $\delta_s + (\theta_s - s)\,\alpha_{i(j,t)}$ plus the residual. Since every manager has the same number of store-periods and the residuals have expectation zero, the expectation of the mean is $\delta_s + (\theta_s - s)\,\bar\alpha_s$. The expected predicted change of manager $i$ minus the true change $\delta_s - (1-\theta_s)\,\alpha_i$ is therefore
+
+\begin{equation}
+\label{eq:a_bias}
+\big[\delta_s + (\theta_s - s)\,\bar\alpha_s - (1-s)\,\alpha_i\big] - \big[\delta_s - (1-\theta_s)\,\alpha_i\big]
+= (\theta_s - s)\,(\bar\alpha_s - \alpha_i).
+\end{equation}
+
+The mean of (\ref{eq:a_bias}) over the managers observed at $s$ is zero, so the average change (\ref{eq:identified}) of the set has no bias, and so has its weighted mean (\ref{eq:delta_avg}) over the sets.
+
+\section{The Split-Sample Test}
+\label{sec:app_a2}
+
+This section states the test of $\theta_s = \theta_s^0$ for one share $s < 1$ and one given value $\theta_s^0$, and shows that under this null hypothesis all effects of model (\ref{eq:share_model}) cancel from the scores of the test, used in Section~\ref{sec:met322}.
+
+As in Section~\ref{sec:met31}, the vacancy is treated as manager 0 at the share 1, and the vacancy and share effects are defined for each connected set. The residual $\varepsilon_{jt}$ includes the store trend (Section~\ref{sec:met35}).
+
+\textit{Design-only steps.} The split and the groups are built in five steps, each of which uses only the identifiers of the stores, managers, periods and shares and a seed fixed in advance.
+
+\begin{enumerate}
+\item \textit{Blocks.} In a graph with one node per store, two stores are joined if a manager other than the vacancy works at both in the same period. The connected components of this graph are the blocks. A store without such a link is a block of its own.
+\item \textit{Split.} Each block goes wholly to the training part or to the testing part. Among the splits whose testing part holds a fraction of the store-periods with a manager within a fixed range around one half, the split is chosen to make large, in this order, the smallest number of usable managers (defined below) over the tested values, the total number of usable managers over these shares, and the closeness of this fraction to one half. The search is seeded, and the search, its settings and the seed are fixed before any log output is used. The chosen split need not be the best one.
+\item \textit{Groups.} The blocks of the testing part are divided into $n_G$ groups by a seeded partition of the graph of step 1, in which each block is one node, so that no block is divided.
+\item \textit{One group per manager.} For each manager, the testing store-periods are kept only in the group that gives the largest sum, over the tested values, of the smaller of the numbers of the manager's store-periods at full time and at the share. A tie goes to the group with the lowest label. The manager's testing store-periods in the other groups are deleted. Vacant store-periods stay in the group of their store.
+\item \textit{Gap.} For each manager other than the vacancy with store-periods in both parts, the training store-periods that lie within $m$ periods of any retained testing store-period of the manager are deleted. With $m = 0$, nothing is deleted, since a manager who works at two stores in one period keeps both in one block.
+\end{enumerate}
+
+A manager is usable at the share $s$ if the manager has a store-period at full time in the training part, and a store-period at full time and one at the share $s$ in the retained testing store-periods of one group. Let the design $\mathcal{Z}$ collect everything that is not a residual: who works where, in which period and at what share, the connected sets, the seed, the gap $m$, the split, the groups and the deleted store-periods, and also the store, period, manager, vacancy and share effects and the scales of the residuals. All arguments below hold given $\mathcal{Z}$.
+
+\textit{Training.} Model (\ref{eq:store_period}) is estimated by least squares on the store-periods at full time and the vacant store-periods of the training part, with a fixed solver. This gives $\hat\alpha_i^{\mathrm{train}}$ for every manager with a store-period at full time there, called a manager seen in training. The $\hat\alpha_i^{\mathrm{train}}$ are functions of $\mathcal{Z}$ and of the training residuals only. The connected sets of the training part are formed from its store-periods with a manager, as in Section~\ref{sec:met312}, and each set has its own vacancy. Let $\mathcal{D}$ consist of $\mathcal{Z}$ and the log output of the training part.
+
+\textit{The model in a group.} The vectors $y_g$ and $\varepsilon_g$ hold the log output and the residuals of the retained testing store-periods of group $g$. The matrix $X_g$ has one row for each of these store-periods and the following columns:
+
+\begin{enumerate}
+\item one indicator for each store and for each period present in the group;
+\item one column for each manager $i$ other than the vacancy, equal to 1 in the store-periods of $i$ at full time, $\theta_s^0$ in those at the share $s$, and 0 elsewhere;
+\item one indicator for each manager and each other share $s' \notin \{1, s\}$ of this manager, since a manager belongs to one connected set, so that $\theta_{s'}\alpha_i + \delta_{s'}$ is one number for each manager and share;
+\item one indicator for the vacant store-periods of each connected set;
+\item one indicator for the store-periods at the share $s$ of each connected set;
+\item one indicator for each connected set built from the training part, equal to 1 in the store-periods at the share $s$ of the managers seen in training who belong to the set.
+\end{enumerate}
+
+The matrix $X_g$ depends on $\theta_s^0$ through the columns 2.
+
+\textit{Score and p-value.} The weights $w_g$ (\ref{eq:group_weights}), the score $S_g = w_g'y_g$, the statistic $W(\mu)$, the p-value $p(\theta_s^0)$ (\ref{eq:pvalue}) and the confidence set $\mathcal{C}_s$ are defined in Section~\ref{sec:met322}. There, $\hat{\alpha}_g^{\mathrm{train}}$ has the entry $\hat\alpha_i^{\mathrm{train}}$ in each store-period of group $g$ at the share $s$ of a manager $i$ seen in training, and zero in every other store-period. The projection $X_g X_g^{+}$ exists for any matrix, with or without full column rank. The p-value is computed by going through all $2^{n_G}$ sign vectors.
+
+\textit{The effects cancel.} Under the null hypothesis, the score is a weighted sum of the residuals of the group:
+
+\begin{equation}
+\label{eq:a_score}
+S_g = w_g'\varepsilon_g.
+\end{equation}
+
+This follows in two steps. First, model (\ref{eq:share_model}) with $\theta_s = \theta_s^0$ is a special case of a linear model in the columns of $X_g$, so that $y_g = X_g\beta_g + \varepsilon_g$ for some coefficient vector $\beta_g$. Indeed, let $\beta_g$ hold the store and period effects for the columns 1, $\alpha_i$ for the columns 2, $\theta_{s'}\alpha_i + \delta_{s'}$ for the columns 3, the vacancy effect $\alpha_0$ of the connected set for the columns 4, the share effect $\delta_s$ of the connected set for the columns 5 and zero for the columns 6. Row by row, $X_g\beta_g$ then gives the right side of (\ref{eq:share_model}) without the residual: $\psi_j + \tau_t + \alpha_i$ at full time, since $\theta_1 = 1$ and $\delta_1 = 0$, $\psi_j + \tau_t + \theta_s^0\alpha_i + \delta_s$ at the share $s$, $\psi_j + \tau_t + \theta_{s'}\alpha_i + \delta_{s'}$ at another share $s'$, and $\psi_j + \tau_t + \alpha_0$ in a vacant store-period. Second, $w_g$ is orthogonal to every column of $X_g$, so $w_g'X_g\beta_g = 0$, and (\ref{eq:a_score}) follows from $S_g = w_g'y_g$.
+
+If instead the true slope is $\theta_s$, the log output at the share $s$ contains $\theta_s\alpha_i = \theta_s^0\alpha_i + (\theta_s - \theta_s^0)\,\alpha_i$. The same argument then gives (\ref{eq:score_decomp}), with $\alpha_g$ as defined there.
+
+\textit{The level of the estimates does not matter.} Adding the same constant to $\hat\alpha_i^{\mathrm{train}}$ for all managers of one connected set built from the training part adds this constant times the column 6 of the set to $\hat{\alpha}_g^{\mathrm{train}}$. The projection in (\ref{eq:group_weights}) removes this column, so $w_g$, the scores and the p-value do not depend on the level that the solver chooses for each such set. The $\hat\alpha_i^{\mathrm{train}}$ are determined up to these constants if the design matrix of the training fit has rank equal to its number of columns minus the number of such sets minus one. The extra one is the constant that can be shifted between all store effects and all period effects. This rank is checked on each design. If it fails, the $\hat\alpha_i^{\mathrm{train}}$ can also change in other directions, which the columns 6 do not remove. The proposition of Appendix~\ref{sec:app_a3} still holds for the fixed solver, but the p-value then depends on the choice of the solver.
+
+\section{Exact Validity}
+\label{sec:app_a3}
+
+This section proves that the test of Appendix~\ref{sec:app_a2} is exact under conditions 1--3, and derives two statements on the groups that add to the test, used in Section~\ref{sec:met322}.
+
+\textit{Conditions.} Given $\mathcal{Z}$:
+
+\begin{enumerate}
+\item the residual vectors $\varepsilon_1, \dots, \varepsilon_{n_G}$ of the groups are independent;
+\item the vector $(\varepsilon_1, \dots, \varepsilon_{n_G})$ is independent of the residuals of the training part;
+\item each $\varepsilon_g$ has the same distribution as $-\varepsilon_g$.
+\end{enumerate}
+
+Within a group, any dependence and any unequal variances are allowed. Exogenous mobility and exogenous sharing (Sections~\ref{sec:met321} and~\ref{sec:met325}) are what make it reasonable to state the conditions given the design: if, for example, sharing starts after a run of bad luck, the residuals given the design are shifted, and condition 3 fails even if it holds before conditioning. The stronger version, residuals independent of $\mathcal{Z}$, is not used, since the correlation of the residuals of different stores may follow who manages them. Each store lies wholly in one part, so only a part shared by stores of different parts, or a part that follows a manager across stores and periods, can link the two parts. A part of the second kind that is independent between periods more than $m$ apart does not cross the gap of step 5.
+
+\begin{proposition}
+\label{prop:split_test}
+Suppose that the null hypothesis $\theta_s = \theta_s^0$ and model (\ref{eq:share_model}) hold, and that the conditions 1--3 hold given $\mathcal{Z}$. Then, for every level $\lambda$ in $(0, 1)$,
+
+\begin{equation}
+\label{eq:a_exact}
+\Pr\big(p(\theta_s^0) \le \lambda \,\big|\, \mathcal{D}\big) \le \lambda,
+\end{equation}
+
+and therefore $\Pr(p(\theta_s^0) \le \lambda) \le \lambda$. The confidence set $\mathcal{C}_s$ contains the true $\theta_s$ with probability at least $1 - \lambda$, if $\theta_s$ is a tested value (defined below).
+\end{proposition}
+
+\begin{proof}
+The proof has three steps.
+
+\textit{Step 1 (fixed weights).} The vectors $w_g$ depend only on $\mathcal{Z}$ and the training residuals, so they are fixed given $\mathcal{D}$. By condition 2, the testing residuals have the same distribution given $\mathcal{D}$ as given $\mathcal{Z}$. Without the split, the vectors $w_g$ would depend on the residuals that they weight, and step 2 would not hold.
+
+\textit{Step 2 (sign changes).} Given $\mathcal{D}$, the conditions 1 and 3 imply that $(\mu_1\varepsilon_1, \dots, \mu_{n_G}\varepsilon_{n_G})$ has the same distribution as $(\varepsilon_1, \dots, \varepsilon_{n_G})$ for every sign vector $\mu$. By (\ref{eq:a_score}), each score is a fixed linear function of the residuals of its own group. Hence $(\mu_1 S_1, \dots, \mu_{n_G} S_{n_G})$ has the same distribution as $(S_1, \dots, S_{n_G})$ given $\mathcal{D}$.
+
+\textit{Step 3 (counting).} Write $p(S)$ for the p-value (\ref{eq:pvalue}) as a function of the vector of scores $S$, and $\mu \circ S$ for the vector with the entries $\mu_g S_g$. Let $\mu^*$ be drawn uniformly from $\{-1, 1\}^{n_G}$, independently of everything else. By step 2, $p(\mu^* \circ S)$ has the same distribution as $p(S)$ given $\mathcal{D}$. As $\mu$ runs over all sign vectors, so does the vector with the entries $\mu_g\mu^*_g$. Hence
+
+\begin{equation}
+\label{eq:a_count}
+p(\mu^* \circ S) = 2^{-n_G}\,\#\{\mu : W(\mu) \ge W(\mu^*)\},
+\end{equation}
+
+with $W$ computed from $S$. Given $S$, $W(\mu^*)$ is therefore a uniform draw from the $2^{n_G}$ values $W(\mu)$, and (\ref{eq:a_count}) counts the values at least as large as the drawn one. At most $\lfloor \lambda\,2^{n_G}\rfloor$ of the values have a count of at most $\lfloor \lambda\,2^{n_G}\rfloor$: all such values are at least as large as the smallest of them, so all of them enter its count, which is at most $\lfloor \lambda\,2^{n_G}\rfloor$. Hence
+
+\begin{equation}
+\label{eq:a_bound}
+\Pr\big(p(\mu^* \circ S) \le \lambda \,\big|\, S\big) \le \frac{\lfloor \lambda\,2^{n_G}\rfloor}{2^{n_G}} \le \lambda.
+\end{equation}
+
+Taking the expectation over $S$ given $\mathcal{D}$ and using step 2 gives (\ref{eq:a_exact}). Taking the expectation over $\mathcal{D}$ gives the unconditional statement. Applying (\ref{eq:a_exact}) at $\theta_s^0 = \theta_s$ shows that the true value, if it is tested, is excluded from $\mathcal{C}_s$ with probability at most $\lambda$.
+\end{proof}
+
+The proposition holds for any vectors $w_g$ that are fixed given $\mathcal{D}$ and orthogonal to the columns of $X_g$. It says nothing about the power of the test. Ties between the values $W(\mu)$ can only make the test reject less often. The proposition covers one share and one split.
+
+\textit{Groups that do not add to the test.} A group with $w_g = 0$ has $S_g = 0$. Changing its sign changes no value $W(\mu)$, so each value appears twice, and the p-value is the same with or without the group. Any rule that drops groups using only $\mathcal{D}$ and $\theta_s^0$ therefore keeps the proposition. A rule that uses the log output of the testing part, for example dropping groups by $w_g$ at an estimate of $\theta_s$, is not covered.
+
+Let $n_w$ be the number of groups with $w_g \neq 0$. Since $W(\mu) = W(-\mu)$ for every $\mu$, the count in (\ref{eq:pvalue}) includes at least $(1, \dots, 1)$ and $(-1, \dots, -1)$, together with every sign vector that differs from one of them only in the groups with $w_g = 0$. These are $2 \cdot 2^{n_G - n_w}$ sign vectors if $n_w \ge 1$, so
+
+\begin{equation}
+\label{eq:a_min_p}
+p(\theta_s^0) \ge 2^{1-n_w}.
+\end{equation}
+
+If $n_w = 0$, every score is zero and $p(\theta_s^0) = 1$. The test can reject at the level $\lambda$ only if $2^{1-n_w} \le \lambda$, which at the level of 5\% requires $n_w \ge 6$. A value $\theta_s^0$ with $n_w < 6$ is therefore not tested and is left out of $\mathcal{C}_s$. Since $n_w$ is computed from $\mathcal{D}$ and $\theta_s^0$ only, this rule is of the kind covered above, and the proposition holds for the tested values.
+
+\textit{Two usable managers.} Suppose that $\theta_s^0 \neq 0$, and that no connected set built from the training part has two managers usable at the share $s$ in group $g$. Then $w_g = 0$. To see this, call the indicator of manager $i$ the vector that is one in the store-periods of manager $i$ at the share $s$ in group $g$ and zero elsewhere, so that $\hat{\alpha}_g^{\mathrm{train}}$ is the sum of $\hat\alpha_i^{\mathrm{train}}$ times the indicator of manager $i$ over the managers seen in training. Only the managers with a store-period at the share $s$ in the group enter this sum. Since such a manager is seen in training, the manager is usable if the manager also has a store-period at full time in the group. For a manager without a store-period at full time in the group, the column 2 of the manager is $\theta_s^0$ times its indicator, so the indicator lies in the column space of $X_g$. This is where $\theta_s^0 \neq 0$ is used: at $\theta_s^0 = 0$ the column is zero, and the claim can fail. For a usable manager, the column 6 of the set of the manager is the sum of the indicators of the managers seen in training who belong to the set and have store-periods at the share $s$ in the group. By assumption, all of them except $i$ are not usable, so the indicator of $i$ is this column minus vectors in the column space, and lies in it too. Hence $\hat{\alpha}_g^{\mathrm{train}}$ lies in the column space of $X_g$, and (\ref{eq:group_weights}) gives $w_g = 0$. Since every connected set built from the training part lies within one connected set of model (\ref{eq:share_model}), a group adds to the test only if it has two usable managers at the share $s$ in one connected set. The converse does not hold: if the two usable managers have equal estimates $\hat\alpha_i^{\mathrm{train}}$ and no other such set has two usable managers in the group, the same argument gives $w_g = 0$, since their two terms sum to $\hat\alpha_i^{\mathrm{train}}$ times the column 6 minus vectors in the column space.
+
+\section{Validity in Large Samples}
+\label{sec:app_a4}
+
+This section proves that the test of Appendix~\ref{sec:app_a2} keeps its level in large samples without condition 3, used in Section~\ref{sec:met322}.
+
+The idea is that, by (\ref{eq:a_score}), each score is a sum of independent terms with fixed weights, one for each block, and so close to a normal variable with mean zero if no block carries a large part of its variance. Normal variables are symmetric, so in the limit the argument of Appendix~\ref{sec:app_a3} applies. This is the route of \cite{canay_2017}, who show that a randomization test with sign changes keeps its level if the statistics converge to a limit that does not change when signs are changed.
+
+\textit{Frame.} Consider a sequence of designs indexed by $n$, with a fixed number of periods and a growing number of stores. The number of groups is at most a fixed number. All quantities may depend on $n$, and the index is omitted where this is clear. For a block $\mathcal{B}$ in group $g$, let $\varepsilon_{\mathcal{B}}$ be its vector of residuals in the retained testing store-periods, $\Sigma_{\mathcal{B}}$ its covariance matrix given $\mathcal{Z}$, and $w_{g,\mathcal{B}}$ the matching part of $w_g$. The blocks of a group divide its store-periods, so by (\ref{eq:a_score}) the score is the sum of the parts of the blocks:
+
+\begin{equation}
+\label{eq:a_blocks}
+S_g = \sum_{\mathcal{B} \in g} S_{g\mathcal{B}}, \qquad S_{g\mathcal{B}} = w_{g,\mathcal{B}}'\varepsilon_{\mathcal{B}}, \qquad
+\sigma_g^2 = \operatorname{Var}(S_g \mid \mathcal{D}).
+\end{equation}
+
+A group is active if $\sigma_g^2 > 0$. A group with $w_g = 0$ is never active. An inactive group has $S_g = 0$ with probability one, so by Appendix~\ref{sec:app_a3} it does not change the p-value. Let $n_A$ be the number of active groups. Which groups are active depends only on $\mathcal{D}$. If $n_A = 0$, the p-value is 1 and the test does not reject.
+
+\textit{Conditions.} Condition 2 of Appendix~\ref{sec:app_a3} is kept. The conditions 1 and 3 are replaced by A1--A3. Exogenous mobility and exogenous sharing are again not separate hypotheses but what make A1, and in particular its zero mean, reasonable given $\mathcal{Z}$.
+
+\begin{itemize}
+\item A1 (independent blocks with mean zero). Given $\mathcal{Z}$, the residual vectors of different blocks are independent, and $E[\varepsilon_{\mathcal{B}} \mid \mathcal{Z}] = 0$ for every block.
+\item A2 (no heavy tails). The ratio
+
+\begin{equation}
+\label{eq:a_moment}
+\frac{E\big[|u'\varepsilon_{\mathcal{B}}|^{3} \,\big|\, \mathcal{Z}\big]}{(u'\Sigma_{\mathcal{B}}u)^{3/2}}
+\end{equation}
+
+is at most one number, the bound of A2, for all $n$, for almost every value of $\mathcal{Z}$, for every block $\mathcal{B}$ and for every vector $u$ of matching length with $u'\Sigma_{\mathcal{B}}u > 0$.
+\item A3 (no dominant block, no negligible group). For an active group $g$, let $F_g = \max_{\mathcal{B} \in g} \operatorname{Var}(S_{g\mathcal{B}} \mid \mathcal{D}) / \sigma_g^2$ be the largest fraction of its variance due to one block. There is a positive number, the bound of A3, such that for every $e > 0$
+
+\begin{equation}
+\label{eq:a_dominant}
+\begin{aligned}
+\Pr\Big(&n_A = 0, \text{ or } \max_g F_g \le e \\
+&\text{and } \frac{\min_g \sigma_g^2}{\max_g \sigma_g^2} \ge \text{the bound of A3}\Big) \to 1,
+\end{aligned}
+\end{equation}
+
+with the maximum and minimum taken over the active groups. So, with probability tending to one, no block carries a large part of the variance of a group, and the ratio of the smallest to the largest variance is bounded away from zero.
+\end{itemize}
+
+Any centered normal vector meets A2, with the third absolute moment of a standard normal variable as the bound, whatever its covariance. No symmetry is assumed. Any dependence within a block is allowed, and different blocks may have different distributions. A3 implies that the number of blocks in each active group grows. Since $w_g$ is built from $\hat{\alpha}_g^{\mathrm{train}}$, which is zero outside the store-periods at the share $s$ of the managers seen in training, a few blocks can carry most of the score of a group with few usable managers. A3 therefore requires in practice that the number of usable managers in each active group grows, not only the number of stores. A3 depends on the unknown covariances, so it cannot be observed. If, in addition, the eigenvalues of all $\Sigma_{\mathcal{B}}$ are bounded above and away from zero, uniformly in $n$, then $\sigma_g^2$ lies between $\lVert w_g\rVert^2$ times the lower bound and $\lVert w_g\rVert^2$ times the upper bound, since the blocks divide the group. Every group with $w_g \neq 0$ is then active, $F_g$ is at most the ratio of the upper to the lower bound times $\max_{\mathcal{B}} \lVert w_{g,\mathcal{B}}\rVert^2 / \lVert w_g\rVert^2$, and the ratio of the variances is at least the inverse of that ratio times the ratio of the values $\lVert w_g\rVert^2$. A3 then follows if (\ref{eq:a_dominant}) holds, with some positive bound, for these ratios of squared lengths in place of $F_g$ and of the ratio of the variances. These ratios can be computed from $\mathcal{D}$.
+
+\begin{theorem}
+\label{thm:large_sample}
+Suppose that the null hypothesis $\theta_s = \theta_s^0$, model (\ref{eq:share_model}), condition 2 and A1--A3 hold. Then, for every level $\lambda$ in $(0, 1)$,
+
+\begin{equation}
+\label{eq:a_limit}
+\limsup_{n \to \infty} \Pr\big(p(\theta_s^0) \le \lambda\big) \le \lambda.
+\end{equation}
+
+The confidence set $\mathcal{C}_s$ contains the true $\theta_s$, if it is a tested value, with a probability whose limit inferior is at least $1 - \lambda$.
+\end{theorem}
+
+\begin{proof}
+The first paragraph makes precise what it means to argue given the design. Steps 1--7 treat a sequence of fixed designs, and step 8 passes to the random design.
+
+\textit{Conditional laws.} Fix a regular conditional distribution $\mathcal{L}_{n,z}$ of the testing residuals given $\mathcal{Z} = z$. A1, A2 and the covariances $\Sigma_{\mathcal{B}}$ hold under $\mathcal{L}_{n,z}$ for all $z$ in a set of probability one. Let $\mathcal{H}_n$ be the set of values $d$ of $\mathcal{D}$ whose design $z$ lies in this set. For $d$ in $\mathcal{H}_n$, let $\operatorname{rej}_n(d)$ be the probability of $\{p(\theta_s^0) \le \lambda\}$ when the testing residuals are drawn from $\mathcal{L}_{n,z}$ and the $w_g$ are those of $d$. Outside $\mathcal{H}_n$, let $\operatorname{rej}_n(d) = 1$. By condition 2, $\mathcal{L}_{n,z}$ is also the distribution of the testing residuals given $\mathcal{D} = d$, so $\operatorname{rej}_n(\mathcal{D})$ is a version of $\Pr(p(\theta_s^0) \le \lambda \mid \mathcal{D})$ and $E[\operatorname{rej}_n(\mathcal{D})] = \Pr(p(\theta_s^0) \le \lambda)$.
+
+A value $d$ is called good at the tolerance $e$ if it lies in $\mathcal{H}_n$ and either $n_A = 0$, or $\max_g F_g \le e$ and $\min_g \sigma_g^2 / \max_g \sigma_g^2$ is at least the bound of A3. If $n_A = 0$, then $\operatorname{rej}_n(d) = 0$. Steps 1--7 take a sequence $d_n$ that is good at tolerances $e_n \to 0$ and show that $\limsup_n \operatorname{rej}_n(d_n) \le \lambda$. Take any subsequence. Since $n_A$ takes finitely many values, it has a further subsequence along which $n_A$ is constant. If this constant is zero, $\operatorname{rej}_n = 0$ along it. Otherwise, the active groups are numbered $1, \dots, n_A$, and steps 1--6 work along this subsequence.
+
+\textit{Step 1 (fixed weights).} Given $d$ in $\mathcal{H}_n$, the $w_g$ are fixed, and by A1 the terms $S_{g\mathcal{B}}$ are independent across blocks and have mean zero.
+
+\textit{Step 2 (one group is close to normal).} The vector $w_{g,\mathcal{B}}$ is fixed given $\mathcal{D}$, and by condition 2 the testing residuals have the same distribution given $\mathcal{D}$ as given $\mathcal{Z}$. A2 with $u = w_{g,\mathcal{B}}$ therefore gives that $E|S_{g\mathcal{B}}|^{3}$ is at most the bound of A2 times $\operatorname{Var}(S_{g\mathcal{B}})^{3/2}$, which also holds if the variance is zero, since $S_{g\mathcal{B}} = 0$ then. Hence
+
+\begin{equation}
+\label{eq:a_lyapunov}
+\begin{aligned}
+\frac{\sum_{\mathcal{B} \in g} E|S_{g\mathcal{B}}|^{3}}{\sigma_g^{3}}
+&\le \text{(bound of A2)}\cdot\frac{\max_{\mathcal{B}} \operatorname{Var}(S_{g\mathcal{B}})^{1/2}\,\sum_{\mathcal{B} \in g}\operatorname{Var}(S_{g\mathcal{B}})}{\sigma_g^{3}} \\
+&= \text{(bound of A2)}\cdot F_g^{1/2} \to 0,
+\end{aligned}
+\end{equation}
+
+where the equality uses $\sum_{\mathcal{B}} \operatorname{Var}(S_{g\mathcal{B}}) = \sigma_g^2$, which holds since the terms are independent. This is Lyapunov's condition for the independent terms with mean zero in (\ref{eq:a_blocks}), so $S_g/\sigma_g$ converges in distribution to a standard normal variable by the central limit theorem of Lindeberg and Feller for triangular arrays.
+
+\textit{Step 3 (all groups together).} Different groups consist of different blocks, so by A1 the scores $S_1, \dots, S_{n_A}$ are independent. Independent components that converge one by one converge jointly, so $(S_1/\sigma_1, \dots, S_{n_A}/\sigma_{n_A})$ converges in distribution to $(\xi_1, \dots, \xi_{n_A})$, a vector of independent standard normal variables.
+
+\textit{Step 4 (a common scale).} Multiplying all scores by one positive number multiplies every $W(\mu)$ by it and leaves the p-value unchanged. Let $r_g = \sigma_g / \max_{g'}\sigma_{g'}$, which for a good design lies between the square root of the bound of A3 and 1. Along a further subsequence, $r_g$ converges to a limit $\bar r_g$ in the same interval for every $g$. Along it, the vector of scores divided by $\max_{g'}\sigma_{g'}$ converges in distribution to $S^\infty = (\bar r_1\xi_1, \dots, \bar r_{n_A}\xi_{n_A})$. Its components are independent normal variables with mean zero and positive variance, so $\mu \circ S^\infty$ has the same distribution as $S^\infty$ for every sign vector $\mu$.
+
+\textit{Step 5 (the p-value is continuous almost everywhere in the limit).} Write $W_{u}(\mu) = |\sum_g \mu_g u_g|$ and $p(u)$ for the p-value (\ref{eq:pvalue}) computed from a vector of scores $u$. For every $u$, $W_{u}(\mu) = W_{u}(-\mu)$. Apart from these pairs, two values are equal only if $\sum_g(\mu_g - \mu'_g)u_g = 0$ or $\sum_g(\mu_g + \mu'_g)u_g = 0$ for some $\mu' \neq \pm\mu$, and both vectors of coefficients are then not zero. Consider the set of $u$ with such an equality. Outside this set, the values are strictly ordered apart from the pairs, the order is the same in a neighborhood of $u$, and so $p$ is constant there. The set is a finite union of hyperplanes, and a linear combination of the components of $S^\infty$ with coefficients not all zero is normal with positive variance, so $S^\infty$ lies in this set with probability zero. By the continuous mapping theorem, $p(S)$ converges in distribution to $p(S^\infty)$ along the subsequence.
+
+\textit{Step 6 (the limit is exact).} Steps 2 and 3 of the proof in Appendix~\ref{sec:app_a3} use only that $\mu \circ S$ has the same distribution as $S$ for every sign vector. By step 4, $S^\infty$ has this property, so $\Pr(p(S^\infty) \le \lambda) \le \lambda$.
+
+\textit{Step 7 (from the limit back to finite $n$).} The p-value takes values in the grid of the multiples of $2^{-n_A}$ between $2^{-n_A}$ and 1. Let $\lambda^+$ be the smallest grid point strictly above $\lambda$, which exists since $\lambda < 1$ and 1 is on the grid, and take $\lambda'$ strictly between $\lambda$ and $\lambda^+$. Neither $p(S)$ nor $p(S^\infty)$ takes a value in $(\lambda, \lambda']$, so $\lambda'$ is a continuity point of the distribution of the limit, and
+
+\begin{equation}
+\label{eq:a_back}
+\operatorname{rej}_n(d_n) = \Pr\big(p(S) \le \lambda'\big) \to \Pr\big(p(S^\infty) \le \lambda'\big)
+= \Pr\big(p(S^\infty) \le \lambda\big) \le \lambda.
+\end{equation}
+
+So every subsequence of $\operatorname{rej}_n(d_n)$ has a further subsequence with a limit of at most $\lambda$, and $\limsup_n \operatorname{rej}_n(d_n) \le \lambda$.
+
+\textit{Step 8 (from fixed designs to the random design).} First, for every $\bar e > 0$ there are a tolerance $e > 0$ and an index $N$ such that $\operatorname{rej}_n(d) \le \lambda + \bar e$ for all $n \ge N$ and all $d$ good at the tolerance $e$. If not, there are an $\bar e > 0$ and, for $q = 1, 2, \dots$, an index $n_q > n_{q-1}$ and a value $d_q$ good at the tolerance $1/q$ with $\operatorname{rej}_{n_q}(d_q) > \lambda + \bar e$. Steps 1--7, applied to the sequence indexed by $q$ with the distributions of the index $n_q$, give $\limsup_q \operatorname{rej}_{n_q}(d_q) \le \lambda$, a contradiction. Second, with $e$ and $N$ from the first part and $n \ge N$,
+
+\begin{equation}
+\label{eq:a_random}
+\Pr\big(p(\theta_s^0) \le \lambda\big) = E[\operatorname{rej}_n(\mathcal{D})] \le \lambda + \bar e +
+\Pr(\mathcal{D} \text{ not good at the tolerance } e).
+\end{equation}
+
+Since $\mathcal{D}$ lies in $\mathcal{H}_n$ with probability one, the last term tends to zero by A3. As $\bar e$ is arbitrary, (\ref{eq:a_limit}) follows. Applying it at $\theta_s^0 = \theta_s$ gives the statement on the confidence set.
+\end{proof}
+
+\textit{Relation to Canay, Romano and Shaikh (2017).} The test is their randomization test with the group of sign changes $\{-1, 1\}^{n_A}$ and the statistic $W(1, \dots, 1)$, whose p-value does not change when all scores are multiplied by one positive number. Steps 2--4 give a limit of the scores that does not change under sign changes, as their assumption on the limit of the scores \cite[Assumption~3.1]{canay_2017} requires, given $\mathcal{D}$ and with the scale $\max_g\sigma_g$. Step 5 is their condition that two sign vectors give either equal statistics for every vector of scores or, in the limit, different statistics with probability one, and the passage to further subsequences is covered by a remark of theirs \cite[Remark~3.2]{canay_2017}. Their main theorem \cite[Theorem~3.1]{canay_2017} concerns a randomized test, and a later remark \cite[Remark~3.6]{canay_2017} states without proof that the corresponding p-values keep their level. Steps 6 and 7 prove this for the p-value (\ref{eq:pvalue}). Step 8, which allows a random design and a random number of active groups, is not part of their argument.
+
+The theorem gives no bound on the error of the approximation at a given $n$. It does not cover a panel that grows in time with a fixed number of stores per group, nor the case in which A1 or condition 2 fails.

@@ -1,0 +1,62 @@
+\chapter{Synthetic Data Generator}
+\label{chap:app_b}
+
+\section{Weights of Moves and Swaps}
+\label{sec:app_b1}
+
+This section derives the factor $L$ of the weights (\ref{eq:move}) and (\ref{eq:swap}), used in Sections~\ref{sec:met354} and~\ref{sec:met355}.
+
+\textit{Weight of a move.} The factor $L$ in (\ref{eq:move}) is chosen such that drawing managers with standard normal $\tilde\alpha_i$, with a probability proportional to $L$, gives the distribution of a manager hired for store $j$. By (\ref{eq:hire}), the standardized effect $\tilde\alpha_i$ of a hired manager has the distribution $N(\rho\tilde\psi_j, 1-\rho^2)$. The ratio of its density to the standard normal density is
+
+\begin{equation}
+\label{eq:b_density_ratio}
+\begin{aligned}
+\frac{1}{\sqrt{1-\rho^2}} &\exp\!\left(-\frac{(\tilde\alpha_i-\rho\tilde\psi_j)^2}{2(1-\rho^2)} + \frac{\tilde\alpha_i^2}{2}\right) \\
+&= \frac{1}{\sqrt{1-\rho^2}} \exp\!\left(-\frac{\rho^2 \tilde\psi_j^2}{2(1-\rho^2)}\right)
+\exp\!\left(\frac{\rho}{1-\rho^2}\,\tilde\psi_j\,\tilde\alpha_i - \frac{\rho^2}{2(1-\rho^2)}\,\tilde\alpha_i^2\right),
+\end{aligned}
+\end{equation}
+
+and its last factor is $L(\tilde\psi_j, \tilde\alpha_i)$. The factors before $L$ do not depend on $\tilde\alpha_i$, so they are the same for all candidates and can be left out. Multiplying the standard normal density by $L(\tilde\psi_j, \tilde\alpha_i)$ therefore gives a density proportional to that of a hire.
+
+In (\ref{eq:second_store}), a store $j'$ is drawn for a given manager $i$. If $\tilde\psi_{j'}$ and $\tilde\alpha_i$ are jointly normal, each with the standard normal distribution, and have the correlation $\rho$, then $\tilde\psi_{j'}$ given $\tilde\alpha_i$ has the distribution $N(\rho\tilde\alpha_i, 1-\rho^2)$. The derivation above with the roles of the manager and the store exchanged then gives the factor $L(\tilde\alpha_i, \tilde\psi_{j'})$. The same holds for the store drawn for a displaced manager (Section~\ref{sec:met355}).
+
+\textit{Weight of a swap.} The product of $L$ over the two matches measures how well the two managers fit the two stores. The second factor of (\ref{eq:swap}) is the ratio of this product after the swap to that before it:
+
+\begin{equation}
+\label{eq:b_swap_ratio}
+\frac{L(\tilde\psi_j, \tilde\alpha_{i'})\, L(\tilde\psi_{j'}, \tilde\alpha_i)}
+{L(\tilde\psi_j, \tilde\alpha_i)\, L(\tilde\psi_{j'}, \tilde\alpha_{i'})}
+= \exp\!\left(-\frac{\rho}{1-\rho^2}\,(\tilde\psi_j - \tilde\psi_{j'})(\tilde\alpha_i - \tilde\alpha_{i'})\right).
+\end{equation}
+
+The squared terms of $L$ cancel because the same two managers appear before and after the swap. A swap therefore has a larger weight the better the two managers fit the hiring rule (\ref{eq:hire}) after it than before it.
+
+\section{The Bend Term}
+\label{sec:app_b2}
+
+This section shows that, for $|\kappa| \le 1$, the weight $\theta_{is}$ lies between zero and one, and that, if the standardized manager effects are standard normal, the term $B$ changes neither $\delta_s$ nor $\theta_s$ over all managers, used in Section~\ref{sec:met356}. In the generator, the standardized effects are only approximately standard normal (Section~\ref{sec:met353}).
+
+Since $|\kappa| \le 1$ and $|2\Phi(\tilde\alpha_i)-1| \le 1$, the weight (\ref{eq:weight_rank}) satisfies
+
+\begin{equation}
+\label{eq:b_weight_bound}
+0 \le s^2 = s - s(1-s) \le \theta_{is} \le s + s(1-s) = 1-(1-s)^2 \le 1.
+\end{equation}
+
+By (\ref{eq:weight_rank}) and $\alpha_i - \bar\alpha = \sigma_\alpha \tilde\alpha_i$, the term (\ref{eq:bend}) is
+
+\begin{equation}
+\label{eq:b_bend_form}
+B(\tilde\alpha_i, s) = \kappa\, s(1-s)\,\sigma_\alpha
+\left(\tilde\alpha_i\,\big(2\Phi(\tilde\alpha_i)-1\big) - \frac{1}{\sqrt\pi}\right).
+\end{equation}
+
+Let $\tilde\alpha_i \sim N(0,1)$. The square of its density is the density of $N(0, 1/2)$ divided by $2\sqrt\pi$, so the expected value of its density at $\tilde\alpha_i$, which is the integral of the square of the density, is $1/(2\sqrt\pi)$. Integration by parts, with the density as the derivative of $\Phi$, gives
+
+\begin{equation}
+\label{eq:b_bend_mean}
+E\big[\tilde\alpha_i\,(2\Phi(\tilde\alpha_i)-1)\big] = 2 \cdot \frac{1}{2\sqrt\pi} = \frac{1}{\sqrt\pi},
+\end{equation}
+
+so $E[B] = 0$. Moreover, $B$ takes the same value at $\tilde\alpha_i$ and $-\tilde\alpha_i$, and the standard normal distribution is symmetric, so $E[\tilde\alpha_i B] = 0$. The term $B$ thus has mean zero and is uncorrelated with $\alpha_i$. Hence, over all managers, the linear regression of $\theta_s\,\alpha_i + \delta_s + B(\tilde\alpha_i, s)$ on $\alpha_i$ has the slope $\theta_s$ and the intercept $\delta_s$, as without $B$.

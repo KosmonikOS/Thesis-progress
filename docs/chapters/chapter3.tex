@@ -1,0 +1,539 @@
+\chapter{Methodology}
+\label{chap:met}
+
+% TODO: add the chapter introduction (what each section does, which research question it serves) once the whole chapter is written.
+
+\section{The Weighted Model}
+\label{sec:met31}
+
+% TODO: add a short opening of 3.1 (what the section does, that it serves RQ1) once the whole chapter is written,
+% together with the chapter introduction.
+
+\subsection{Managers at Several Stores}
+\label{sec:met311}
+
+Without sharing, the model is the AKM model (Section~\ref{sec:lr211}), with managers as the employees and stores as the workplaces. Since a store has at most one manager in a period, the model can be written for a store-period, with the manager as a function of the store and the period, as in Metcalfe et al. \cite{metcalfe_2023}:
+
+\begin{equation}
+\label{eq:store_period}
+y_{jt} = \psi_j + \tau_t + \alpha_{i(j,t)} + \varepsilon_{jt},
+\end{equation}
+
+where $y_{jt}$ is the logarithm of the output of store $j$ (for example, its sales) in period $t$, $i(j,t)$ its manager, and $\tau_t$ the effect of period $t$, which (\ref{eq:akm}) includes in $x_{it}'\beta$; the model contains no other variables.
+
+% LIMITATION: the synthetic data change managers only between periods; on company data, a change of manager within a
+% period needs a rule for recording that period (e.g. the manager of most of the period).
+
+With sharing, a manager may run several stores in the same period. Let $s_{jt}$ be the share of the time that manager $i(j,t)$ spends at store $j$ in period $t$. The shares take values in a finite set $\mathcal{S}$, with $1 \in \mathcal{S}$, and the shares of one manager in one period sum to one:
+
+\begin{equation}
+\label{eq:shares_sum}
+\sum_{j:\; i(j,t) = i} s_{jt} = 1 \quad \text{for every manager } i \text{ and period } t.
+\end{equation}
+
+The time actually spent at each store is not recorded, so the model describes the effect of the share fixed in the contract; the assignment of Section~\ref{sec:met34} also sets this share.
+
+A manager at several stores in one period links these stores, as a manager who moves between them does (Section~\ref{sec:lr211}).
+
+% TODO: once 3.6 has a scenario in which shared managers are the only links, add here a pointer to it as the place
+% where the stability question of Section 2.2.4 (Hock and Isenberg) is answered.
+
+\subsection{Absence as a Vacancy}
+\label{sec:met312}
+
+Store-periods without a manager are retained in the data and assigned to a dummy manager, the vacancy, so that $i(j,t) = 0$ and $s_{jt} = 1$. The effect $\alpha_0$ of the vacancy is the log output level of a store without a manager. A separate vacancy is defined for each connected set $k$, since a common one would link connected sets that have no manager in common (Section~\ref{sec:lr211}); the index $k$ is omitted until Section~\ref{sec:met314}. The vacancy can hold several stores in one period and is therefore exempt from (\ref{eq:shares_sum}).
+
+The connected sets are formed from the store-periods with a manager, so the vacancy does not change them. Within a set, however, the vacant spells link stores in the same way as a manager who moves, and these links rest on the assumption that a store without a manager has the same level throughout the set.
+
+% LIMITATION: one vacancy level alpha_0 per connected set; vacant spells add links between the stores of a set that
+% hold only under this assumption.
+
+A manager with the share $s < 1$ is absent from the store for the remaining fraction $1-s$ of the period. The simplest assumption is that the store operates as if vacant during the manager's absence. The manager term is then a weighted average of the manager effect and the vacancy effect:
+
+\begin{equation}
+\label{eq:vacancy_model}
+y_{jt} = \psi_j + \tau_t + \theta_{s_{jt}}\,\alpha_{i(j,t)} + (1-\theta_{s_{jt}})\,\alpha_0 + \varepsilon_{jt},
+\qquad \theta_1 = 1,
+\end{equation}
+
+where $\theta_s$ is the weight of the manager effect at the share $s$, defined for each share in $\mathcal{S}$ below one. The manager term of (\ref{eq:vacancy_model}) is a weighted sum of the kind in (\ref{eq:weights}), with two units for each store-period: the manager with the weight $\theta_s$ and the vacancy with the weight $1-\theta_s$, which sum to one as in (\ref{eq:weights}).
+
+\subsection{The Share Effect}
+\label{sec:met313}
+
+If the absence of a manager differs from a vacancy, model (\ref{eq:vacancy_model}) gives biased estimates of the manager effects and of the change in log output at each share. The loss in log output may be smaller than under a vacancy, since routines established by the manager, which a vacant store lacks, continue to operate, or larger, since the manager divides attention and travels between stores.
+
+As neither the sign nor the magnitude of this difference is known a priori, the term $(1-\theta_s)\,\alpha_0$ in (\ref{eq:vacancy_model}) is replaced by a parameter $\delta_s$, the share effect, estimated for each share:
+
+\begin{equation}
+\label{eq:share_model}
+y_{jt} = \psi_j + \tau_t + \theta_{s_{jt}}\,\alpha_{i(j,t)} + \delta_{s_{jt}} + \varepsilon_{jt},
+\qquad \theta_1 = 1,\quad \delta_1 = 0.
+\end{equation}
+
+The share effect $\delta_s$ is the shift in log output at the share $s$ beyond the store effect, the period effect and the manager term $\theta_s\,\alpha_i$. As for the vacancy, a separate share effect is defined for each connected set, and the index of the set is again omitted. Model (\ref{eq:vacancy_model}) is the special case $\delta_s = (1-\theta_s)\,\alpha_0$.
+
+The proposed model restricts $\theta_s$ to $s$, following Section~\ref{sec:lr222}, and all other effects of the share are captured by $\delta_s$. Section~\ref{sec:met32} tests this restriction.
+
+\subsection{Identification}
+\label{sec:met314}
+
+As in the AKM model, the effects are identified only within a connected set and only relative to two reference levels (Section~\ref{sec:lr211}). The first is the level of the manager effects. The fitted values of (\ref{eq:share_model}) remain unchanged if a constant is added to all manager effects, including the vacancy effect, and subtracted from all store effects, and $(1-\theta_s)$ times this constant is added to each $\delta_s$. Hence the value of $\delta_s$ depends on the level chosen for the manager effects. The second is the level of the period effects, which, like these effects, is common to all connected sets. Adding a constant to all period effects and subtracting it from all store effects leaves the fitted values and $\delta_s$ unchanged.
+
+The identified quantity is the difference between the log output that the model predicts at the share $s$ and at full time, for the same manager, store and period, averaged over the managers observed at the share $s$. In the connected set $k$, it is
+
+\begin{equation}
+\label{eq:identified}
+\Delta_s^{(k)} = \delta_s^{(k)} - (1-\theta_s)\,\bar\alpha_s^{(k)},
+\end{equation}
+
+where $\bar\alpha_s^{(k)}$ is the mean effect of the managers of the set observed at the share $s$. A change of the level of the manager effects of the set shifts both terms of (\ref{eq:identified}) by the same amount, so $\Delta_s^{(k)}$ does not depend on it. The average change at the share $s$ referred to in RQ1 is the mean of these values over the connected sets, weighted by the managers observed at the share $s$:
+
+\begin{equation}
+\label{eq:delta_avg}
+\Delta_s = \sum_k \frac{n_{ks}}{\sum_{k'} n_{k's}}\,\Delta_s^{(k)},
+\end{equation}
+
+where $n_{ks}$ is the number of managers of the set $k$ observed at the share $s$, or zero if the set lacks one of the three comparisons below or fails the rank check for this share. Since the change $\delta_s - (1-\theta_s)\,\alpha_i$ is lower the higher the manager effect when $\theta_s < 1$, applying $\Delta_s$ to other managers is an extrapolation, valid only under the assumptions of Section~\ref{sec:met32}. The normalizations used in estimation are given in Section~\ref{sec:met33}.
+
+The share effect is estimated from three comparisons, made for each share $s$ below one in each connected set:
+
+\begin{enumerate}
+\item at least one store of the set observed at the share $s$ and at another share, which separates $\delta_s$ from the store effects;
+\item at least one period in which stores of the set at the share $s$ and stores of any set not at $s$ are observed, which separates $\delta_s$ from the period effects;
+\item at least one manager of the set observed at the share $s$ and at another share, which separates $\delta_s$ from the manager effects.
+\end{enumerate}
+
+Each comparison is necessary, since without it $\delta_s$ cannot be separated from the corresponding effects. Together they are not sufficient, since several effects jointly may still reproduce the pattern of a share effect. The share effects are identified exactly when the design matrix of (\ref{eq:share_model}) has full column rank once the reference levels are fixed. The sharing rules of Section~\ref{sec:met355} are designed to provide the three comparisons, and the rank is checked in every sample.
+
+% LIMITATION: Delta_s covers only the connected sets that have the three comparisons and pass the rank check for the
+% share s; the managers observed at s in the other sets do not enter the average.
+
+\section{Model Assumptions}
+\label{sec:met32}
+
+This section states the assumptions of the model. The first three are those of the AKM model (Section~\ref{sec:met321}). The section then introduces four more, named the sharing assumptions (Sections~\ref{sec:met322}--\ref{sec:met325}). Each sharing assumption is derived from the previous step, together with the consequences of its failure and a check that uses only the observed data. The results of the checks are reported in the chapter on results.
+
+\subsection{AKM Assumptions}
+\label{sec:met321}
+
+Without sharing, (\ref{eq:share_model}) reduces to (\ref{eq:store_period}), in which the manager effects rest on the three assumptions of the AKM model (Section~\ref{sec:lr211}). For managers and stores, they are as follows:
+
+\begin{enumerate}
+\item \textit{Additivity.} The store and manager effects are additive in the log output, so a manager has the same effect at every store.
+\item \textit{Stability.} The store and manager effects are constant over time.
+\item \textit{Exogenous mobility.} The moves of managers between stores are unrelated to the residual $\varepsilon_{jt}$. Moves caused by a decision on sharing are covered in Section~\ref{sec:met325}.
+\end{enumerate}
+
+If one of them fails, the estimated manager effects may be biased even when no manager shares. In practice, these assumptions are therefore checked before the sharing assumptions, on the store-periods at full time. The literature offers checks for each of them.
+
+Additivity is checked in two ways. First, if it holds and mobility is exogenous, replacing a manager by a better one changes the log output by as much as the opposite replacement, with the opposite sign \cite{card_2013, fenizia_2022}. Second, the model is compared with one that has a separate effect for each combination of an employee and a workplace, a match effect. If additivity holds, the match effects should improve the fit only slightly \cite{card_2013, fenizia_2022}.
+
+Stability is checked by estimating the model separately for successive short intervals, or by letting the effects vary by year, and comparing the estimates \cite{lachowska_2023, engbom_2023}. If stability holds, the effects of the same employee or workplace, measured relative to the same reference, differ between intervals only by estimation error.
+
+
+Exogenous mobility is checked by an event study, which compares the outcomes in the periods before and after a move \cite{card_2013, fenizia_2022}. Under exogenous mobility, the outcome does not change systematically before the move, apart from common period effects. A dip or rise just before it points to transitory shocks, and a trend to drift.
+
+These checks are not conducted in this thesis. The synthetic data meet the AKM assumptions (Section~\ref{sec:met356}). The chapter on results therefore covers only the checks of the sharing assumptions.
+
+% TODO: refer to the results chapter by \ref once its label is in thesis.tex.
+
+\subsection{Proportional Weight Assumption}
+\label{sec:met322}
+
+A manager with the share $s < 1$ is absent from the store for the remaining fraction $1-s$ of the period (Section~\ref{sec:met312}). The effect of the manager on the store can therefore differ from the effect $\alpha_i$ at full time. Let $\alpha_{is}$ be the effect of manager $i$ at the share $s$, with $\alpha_{i1} = \alpha_i$. Model (\ref{eq:share_model}) describes it by a line in the full-time effect $\alpha_i$:
+
+\begin{equation}
+\label{eq:line}
+\alpha_{is} = \theta_s\,\alpha_i + \delta_s.
+\end{equation}
+
+As in Section~\ref{sec:met313}, the share effect is defined for each connected set, and the index of the set is omitted. The share effect $\delta_s$ is estimated, whereas the slope $\theta_s$ is fixed. The first sharing assumption is
+
+\begin{equation}
+\label{eq:slope_null}
+\theta_s = s \quad \text{for every } s \in \mathcal{S}.
+\end{equation}
+
+Under this assumption, the difference between the effects of two managers at the share $s$ is $s$ times their difference at full time, $\alpha_{is} - \alpha_{i's} = s\,(\alpha_i - \alpha_{i'})$, since the share effect cancels. The assumption fails if this difference shrinks by less or by more. For example, it shrinks by less if the processes that a better manager sets up continue to operate in the manager's absence, and by more if divided attention harms the work of a better manager more.
+
+\textit{Effect of failure.} Suppose that the slope in (\ref{eq:line}) differs from the share, $\theta_s \neq s$. The effect of this failure alone is found under three simplifying conditions. They serve only this demonstration, and the test below does not need them. First, the store, period and full-time manager effects of a connected set are known. Second, the residual $\varepsilon_{jt}$ has expectation zero in the store-periods at the share $s$. Third, each manager of the set observed at the share $s$ is observed there in the same number of store-periods. With the slope fixed at $s$, Appendix~\ref{sec:app_a1} shows that the bias of the predicted change from full time to the share $s$ is, for manager $i$,
+
+\begin{equation}
+\label{eq:slope_bias}
+(\theta_s - s)\,(\bar\alpha_s - \alpha_i),
+\end{equation}
+
+where $\bar\alpha_s$ is the mean full-time effect of the managers of the set observed at the share $s$, as in (\ref{eq:identified}).
+
+By (\ref{eq:slope_bias}), the prediction for a single manager has a bias proportional to $\alpha_i - \bar\alpha_s$. This matters for the assignment of Section~\ref{sec:met34}, which needs predictions for single managers. The mean of (\ref{eq:slope_bias}) over the managers observed at the share $s$ is zero, so under the three simplifying conditions the average change $\Delta_s$ (\ref{eq:delta_avg}) is not biased. In practice, though, the store, period and manager effects are estimated together with the share effects (Section~\ref{sec:met33}), and the wrong slope can shift these estimates as well, so the bias of $\Delta_s$ need not be exactly zero.
+
+% TODO (after the simulations): confirm for the joint estimation that the bias of Delta_s is small and that the errors of
+% the predictions follow (3.9).
+
+\textit{Check.} The slope $\theta_s$ is unknown. For one share $s < 1$, the test therefore examines the null hypothesis that $\theta_s$ equals a given value $\theta_s^0$. The test has the level $\lambda$: if the null hypothesis is true, it rejects it with probability at most $\lambda$. The level is fixed before the test, and the thesis sets $\lambda = 5\%$. The test is repeated for positive values $\theta_s^0 \leq 1$, with a step fixed before the test. The tested values (defined below) that it does not reject form a confidence set $\mathcal{C}_s$ for $\theta_s$. The assumption is rejected for the share $s$ if $s$ is tested and not in $\mathcal{C}_s$. Rejections are reported for each share separately, and no statement on all shares together is made at the level of $\lambda$.
+
+The manager effects are estimated on one part of the data and the slope is tested on another. If instead we tested on the same data that gave the estimated manager effects, the weights of the test would depend on the residuals, and the test would not keep its level (Appendix~\ref{sec:app_a3}). The stores are divided into a training part and a testing part. Stores linked, directly or through other stores, by a manager other than the vacancy who runs them in the same period form a block, and each block goes wholly to one part. The split and the groups use only who works where, in which period and at what share, not the log output (Appendix~\ref{sec:app_a2}).
+
+In the training part, model (\ref{eq:store_period}) is estimated on the store-periods at full time and the vacant ones. This gives an estimate $\hat\alpha_i^{\mathrm{train}}$ of the effect of each manager with a store-period at full time there. The estimates $\hat\alpha_i^{\mathrm{train}}$ are determined only up to a constant in each connected set built from the training part alone.
+
+The testing part is in turn divided into groups, again without dividing a block. If a manager works in several groups, in different periods, the manager's store-periods are removed from all groups but one. Appendix~\ref{sec:app_a2} states which group is kept. A manager is called usable at the share $s$ if the manager has a store-period at full time in the training part and store-periods at full time and at the share $s$ in the same testing group.
+
+In each group $g$, the vector $y_g$ holds the log output of the testing store-periods. The columns of $X_g$ stand for all effects of model (\ref{eq:share_model}) in the store-periods of the group. The effect $\alpha_i$ of a manager at the share $s$ enters with the multiplier $\theta_s^0$. The effect of a manager at any other share enters as one separate number, so that the slope at that share does not affect the test. For each connected set built from the training part, one more column is equal to one in the store-periods at the share $s$ of its managers. This column removes the constant of the estimates $\hat\alpha_i^{\mathrm{train}}$ in the set. Appendix~\ref{sec:app_a2} lists all columns. The vector $\hat{\alpha}_g^{\mathrm{train}}$ holds $\hat\alpha_i^{\mathrm{train}}$ in the store-periods of the group at the share $s$ of a manager with an estimate, and zero elsewhere. The weights of the group are the part of $\hat{\alpha}_g^{\mathrm{train}}$ that the columns of $X_g$ cannot explain:
+
+\begin{equation}
+\label{eq:group_weights}
+w_g = \hat{\alpha}_g^{\mathrm{train}} - X_g X_g^{+}\hat{\alpha}_g^{\mathrm{train}},
+\end{equation}
+
+where $X_g^{+}$ is the Moore-Penrose inverse, so that $X_g X_g^{+}$ is the orthogonal projection onto the columns of $X_g$. The score of the group is $S_g = w_g'y_g$. Since $w_g$ is orthogonal to every column of $X_g$, all effects of the model cancel from the score, and
+
+\begin{equation}
+\label{eq:score_decomp}
+S_g = (\theta_s - \theta_s^0)\,w_g'\alpha_g + w_g'\varepsilon_g,
+\end{equation}
+
+where $\alpha_g$ is defined like $\hat{\alpha}_g^{\mathrm{train}}$, but holds the true effect $\alpha_i$ of every manager in the store-periods of the group at the share $s$, and $\varepsilon_g$ holds the residuals of the group. If the slope differs from $\theta_s^0$, the log output at the share $s$ shifts in proportion to $\alpha_i$, so weights built from $\hat\alpha_i^{\mathrm{train}}$ can pick up this shift. Under the null hypothesis, the first term is zero, so the score is a weighted sum of the residuals, with weights that do not depend on the log output of the testing part. Errors in $\hat\alpha_i^{\mathrm{train}}$ therefore do not change the level of the test, only its power (Appendix~\ref{sec:app_a3}).
+
+With $n_G$ groups, the test changes the signs of the group scores, as in a randomization test \cite{canay_2017}. The test statistic for a vector of signs $\mu$ and the p-value are
+
+\begin{equation}
+\label{eq:pvalue}
+\begin{aligned}
+W(\mu) &= \Big|\sum_{g=1}^{n_G}\mu_g S_g\Big|, \\
+p(\theta_s^0) &= 2^{-n_G}\,\#\big\{\mu \in \{-1,1\}^{n_G} : W(\mu) \ge W(1, \dots, 1)\big\},
+\end{aligned}
+\end{equation}
+
+where $W(1, \dots, 1)$ is the observed statistic, since all observed signs equal one, and $\#$ denotes the number of elements of a set. The p-value is the fraction of sign vectors for which the statistic is at least as large as the observed one. Appendix~\ref{sec:app_a3} proves that the test has this level. The confidence set is $\mathcal{C}_s = \{\theta_s^0 \text{ tested} : p(\theta_s^0) > \lambda\}$. Appendix~\ref{sec:app_a2} states the test in full.
+
+The test rests on three conditions:
+
+\begin{enumerate}
+\item the residuals of different testing groups are independent;
+\item the residuals of the testing part are independent of those of the training part;
+\item the vector of residuals of each group is symmetric about zero, that is, it has the same distribution as its negative.
+\end{enumerate}
+
+Condition 1 is the assumption of cluster-robust inference, that the residuals of different clusters are unrelated \cite{cameron_2015}, with the testing groups as clusters. Since each group consists of whole stores, it follows from clustering by store, as in \cite{fenizia_2022}. It excludes a part of the residuals shared by stores of different groups, such as a local shock to nearby stores.
+
+Condition 2 concerns the part of the residuals that follows a manager across the two parts. It holds if this part is independent between periods more than $m$ apart. To keep the training part free of information on the residuals of the testing part, the training store-periods of a manager that lie within $m$ periods of the manager's testing store-periods are removed before the training fit. The value of $m$ is chosen before the test.
+
+Condition 3 is needed only for the test to be exact in samples of any size (Appendix~\ref{sec:app_a3}). Without it, the level of the test is approximately kept in large samples, under conditions that are standard for clustered residuals and that hold when each group has many blocks and none of them carries a large part of the variance of the score of its group (Appendix~\ref{sec:app_a4}).
+
+\textit{What the check cannot show.} A rejection of the assumption means that the line (\ref{eq:line}) with the slope $s$ fails in the tested store-periods, or that a condition of the test fails. A non-rejection means that the data do not contradict the assumption. How strongly it supports the assumption depends on the confidence set: if the set is wide, the test cannot tell $s$ from many other slopes. The test examines the slope only through the usable managers, who work in different blocks in different periods; it says nothing about managers who stay within one block.
+
+% LIMITATION: the test covers only the usable managers, who work in different blocks in different periods,
+% and its result depends on the seed of the single split.
+
+A group adds to the test if its weights $w_g$ are not all zero; otherwise its score is zero. A group can add only if it has at least two usable managers at the share $s$ in one connected set (Appendix~\ref{sec:app_a3}). The test can reject only if enough groups add to it. The observed signs $\mu = (1, \dots, 1)$ and the reversed signs $\mu = (-1, \dots, -1)$ give the same statistic and are always counted in (\ref{eq:pvalue}), so with $n_w$ groups that add to the test the p-value is at least $2^{1-n_w}$ (Appendix~\ref{sec:app_a3}). At the level of 5\%, at least six groups are therefore needed at a value $\theta_s^0$ for the test to be able to reject it. A value with fewer groups is not tested and is left out of $\mathcal{C}_s$. This rule does not use the testing outcomes (Appendix~\ref{sec:app_a3}), so it does not bias the test.
+
+% LIMITATION: alpha_is is assumed not to vary across stores and over time (additivity and stability at a share).
+
+% TODO: Sections 3.2.3--3.2.5 (the second to fourth sharing assumptions) are not drafted yet; the labels
+% sec:met323--sec:met325 are placeholders for the references above.
+
+\subsection{Second Sharing Assumption}
+\label{sec:met323}
+
+% TODO: not drafted yet.
+
+\subsection{Third Sharing Assumption}
+\label{sec:met324}
+
+% TODO: not drafted yet.
+
+\subsection{Fourth Sharing Assumption}
+\label{sec:met325}
+
+% TODO: not drafted yet.
+
+\section{Estimation and Inference}
+\label{sec:met33}
+
+% TODO: not drafted yet.
+
+\section{Assignment}
+\label{sec:met34}
+
+% TODO: not drafted yet.
+
+\section{Synthetic Data}
+\label{sec:met35}
+
+The data form a panel in which each of $J$ stores is observed in each of $T$ periods. A manager runs one or two stores at a time. The estimation methods use only the log output, the manager and the share of each store in each period. The true effects are known from the generation and serve only to evaluate the methods.
+
+% LIMITATION: a manager runs at most two stores, while the model allows several (3.1.1).
+% LIMITATION: the set of stores is fixed and every store is observed in every period (no openings or closures).
+
+The subsections follow the order of generation. The stores and towns (Section~\ref{sec:met351}), the store and period effects (Section~\ref{sec:met352}) and the managers of the first period (Section~\ref{sec:met353}) are drawn first. The periods are then simulated one after another. From the second period on, managers move between stores (Section~\ref{sec:met354}) and pairs of stores start or stop sharing a manager (Section~\ref{sec:met355}). In every period, the log output is computed (Section~\ref{sec:met356}).
+
+The generator can also break each of the four assumptions that Section~\ref{sec:met32} adds to those of the AKM model, called the sharing assumptions below. Each such deviation has its own parameters and is described with the step that it changes. Section~\ref{sec:met36} describes the scenarios that use them.
+
+% TODO (after 3.6 and the tuning): add the tables of parameter values (layout in chapter3_decisions.md) and a reference to
+% them here.
+
+\subsection{Towns and Stores}
+\label{sec:met351}
+
+The stores belong to one company and lie in one region. The generator assumes that they cluster in towns, and a town is a disc. The distances between stores matter when managers move (Section~\ref{sec:met354}) and share stores (Section~\ref{sec:met355}).
+
+The number of towns $C$ is set so that a town has about $\bar J$ stores on average, that is, $C = J/\bar J$, rounded to the nearest integer and bounded below by one. Each town $c$ receives a draw $\xi^{C}_c \sim N(0, 1)$. Each store is then assigned to a town at random, with the probability
+
+\begin{equation}
+\label{eq:town}
+\Pr(\text{store } j \text{ lies in town } c) = \frac{\exp(\sigma_C\,\xi^{C}_c)}{\sum_{c'=1}^{C} \exp(\sigma_C\,\xi^{C}_{c'})}.
+\end{equation}
+
+A larger $\sigma_C$ makes the towns differ more in size. A town that receives no store is left out.
+
+A town with $J_c$ stores has the radius $\bar R\,(J_c/\bar J)^{v}$, where $\bar R$ is the radius of a town with $\bar J$ stores. With an exponent $v < 1/2$, the area grows more slowly than the number of stores, so larger towns are denser.
+
+The towns are placed on a plane one by one, starting from the largest. Each new town is placed next to a town chosen at random among those already placed, in a random direction and at a random gap between their borders, drawn from a lognormal distribution with a fixed mean and standard deviation. If the new town would overlap a town already placed, its position is drawn again. Finally, each store is placed at a point drawn uniformly within the disc of its town. Figure~\ref{fig:towns} shows one draw.
+
+% figure from notebook step 1 (docs/scripts/make_method_figures.py)
+\begin{figure}[hbt]
+\centering
+\includegraphics[width=0.8\textwidth]{figs/towns.pdf}
+\caption{Stores and town borders of one generated data set.}
+\label{fig:towns}
+\end{figure}
+
+\subsection{Store and Period Effects}
+\label{sec:met352}
+
+The store effects and the period effects are drawn independently:
+
+\begin{equation}
+\label{eq:effects}
+\psi_j \sim N(0, \sigma_\psi^2), \qquad \tau_t \sim N(0, \sigma_\tau^2).
+\end{equation}
+
+The period effects are then shifted by a constant, so that $\tau_1 = 0$.
+
+Each store also has a trend $\zeta_j \sim N(0, \sigma_\zeta^2)$, which adds $\zeta_j\,(t-1)$ to the log output of the store in period $t$ (Section~\ref{sec:met356}). Different trends ($\sigma_\zeta > 0$) are used only in one of the deviations from the fourth sharing assumption (Section~\ref{sec:met355}).
+
+\subsection{Hiring Managers}
+\label{sec:met353}
+
+In the first period, each store is vacant with the probability $p_L/(p_L + p_F)$, where $p_L$ is the probability that a store loses its manager in a period and $p_F$ the probability that a vacant store gets a manager (Section~\ref{sec:met354}). Every other store gets a new manager, generated by rule (\ref{eq:hire}).
+
+The method must allow a correlation between the effects of a store and its manager, which some of the studies of Section~\ref{sec:lr212} found to be negative. The rules of hiring below, of moving (Section~\ref{sec:met354}) and of drawing a store for a manager (Section~\ref{sec:met355}) therefore all aim at a correlation $\rho$.
+
+When a new manager is generated for store $j$, the manager's effect is drawn as
+
+\begin{equation}
+\label{eq:hire}
+\tilde\alpha_i = \rho\, \tilde\psi_j + \sqrt{1-\rho^2}\; \xi^{\alpha}_i, \qquad \alpha_i = \bar\alpha + \sigma_\alpha\, \tilde\alpha_i,
+\end{equation}
+
+where $\bar\alpha$ and $\sigma_\alpha$ are the mean and the standard deviation of the manager effects, $\tilde\psi_j$ is the effect of store $j$ standardized across stores and $\xi^{\alpha}_i \sim N(0, 1)$. Hence, if $\tilde\psi_j$ is standard normal, $\tilde\alpha_i$ is standard normal and has the correlation $\rho$ with $\tilde\psi_j$. Since $\tilde\psi_j$ is standardized by the sample mean and standard deviation of the stores, this holds only approximately, and the moves of Section~\ref{sec:met354} and the sharing choices of Section~\ref{sec:met355} change the correlation among the managers present.
+
+A store without a manager has the vacancy effect $\alpha_0 \le \bar\alpha$. Since the level of the manager effects is arbitrary (Section~\ref{sec:met314}), only the gap $\bar\alpha - \alpha_0$ matters. The generator uses the same $\alpha_0$ in every connected set, a special case of the model of Section~\ref{sec:met312}.
+
+% LIMITATION: the store and manager effects are drawn from normal distributions; the results of the shrinkage may differ
+% for other distributions.
+
+\subsection{Manager Moves}
+\label{sec:met354}
+
+Unlike Andrews et al. \cite{andrews_2008}, who let employees move at random (Section~\ref{sec:lr251}), the generator follows two design choices. All else equal, a shorter move is more likely than a longer one, and a move aims to keep the correlation $\rho$ between the store and manager effects that the hiring rule (\ref{eq:hire}) produces. As a result, with $\rho \neq 0$, managers are sorted to stores, and the covariance of manager and store effects, which the corrections of Section~\ref{sec:met33} estimate, is nonzero by design.
+
+From the second period on, the managers change through four events, which take place in each period in the order below. A store takes part in at most one event in a period, so a store that had one is not considered for another. Any other change of the manager or the share of a store, here or in Section~\ref{sec:met355}, also counts as an event.
+
+In the first event, a leave, the manager of a store leaves the company with the probability $p_L$, and the store stands vacant.
+
+In the second event, a replace, a store with a manager gets a new manager at once with a fixed probability, and the former manager leaves the company. In the third event, a fill, a vacant store gets a manager with the probability $p_F$. In both events, the new manager moves from another store with a fixed probability, and that store becomes vacant. Otherwise, a new manager is generated by rule (\ref{eq:hire}).
+
+When a manager moves from another store, a full-time manager $i$ is chosen for store $j$ with a probability proportional to
+
+\begin{equation}
+\label{eq:move}
+\exp\!\left(-\frac{d_{ij}}{\ell}\right) L(\tilde\psi_j, \tilde\alpha_i), \qquad
+L(u_1, u_2) = \exp\!\left(\frac{\rho}{1-\rho^2}\, u_1\, u_2 - \frac{\rho^2}{2(1-\rho^2)}\, u_2^2\right),
+\end{equation}
+
+where $d_{ij}$ is the distance between the store of manager $i$ and store $j$. The first factor falls to $\exp(-1)$ of its value with every $\ell$ kilometers, so a larger distance scale $\ell$ makes long moves more likely. The second factor, $L(u_1, u_2)$, is proportional to the density of $u_2$ under the hiring rule given $u_1$ divided by the standard normal density of $u_2$. Hence, if the first factor were absent and the standardized effects of the candidates were standard normal, the chosen manager would have the same distribution as one hired for store $j$ by rule (\ref{eq:hire}). Since the candidates are a finite set and the first factor changes their probabilities, this holds only roughly.
+
+In the fourth event, a swap, a store $j$ with a full-time manager $i$ is chosen with a fixed probability to exchange its manager with another such store. The other store $j'$, with the manager $i'$, is drawn with a probability proportional to
+
+\begin{equation}
+\label{eq:swap}
+\exp\!\left(-\frac{d_{jj'}}{\ell}\right)
+\exp\!\left(-\frac{\rho}{1-\rho^2}\,(\tilde\psi_j - \tilde\psi_{j'})(\tilde\alpha_i - \tilde\alpha_{i'})\right).
+\end{equation}
+
+The first factor is the distance factor of (\ref{eq:move}). The second is the exponential of $\rho/(1-\rho^2)$ times the change that the swap makes to the sum $\tilde\psi_j\, \tilde\alpha_i + \tilde\psi_{j'}\, \tilde\alpha_{i'}$ of the two stores. With $\rho > 0$, swaps that put the better manager in the better store are therefore more likely. With $\rho < 0$, the opposite holds. Like rule (\ref{eq:move}), the swap rule keeps the correlation $\rho$ only roughly, since it favors stores whose managers fit the hiring rule (\ref{eq:hire}) poorly and replaces these matches. Appendix~\ref{sec:app_b1} derives the weights (\ref{eq:move}) and (\ref{eq:swap}).
+
+\subsection{Manager Sharing}
+\label{sec:met355}
+
+Sharing starts in a given period $t_S$ and then spreads gradually. A pair consists of one manager and the two stores that this manager runs. The target number of pairs grows linearly from period $t_S$ and reaches $P$ in the last period:
+
+\begin{equation}
+\label{eq:target_pairs}
+P_t = P\,\frac{t - t_S + 1}{T - t_S + 1}, \qquad t \ge t_S,
+\end{equation}
+
+where $P$ is rounded to the nearest integer and $P_t$ is rounded down. The final number $P$ follows from the fraction $f$ of managers who share. If every store had a manager, the $J$ stores would be run by $J - P$ managers, of whom $P$ would share. Hence $P = f\,(J - P)$, which gives
+
+\begin{equation}
+\label{eq:final_pairs}
+P = \frac{f\,J}{1+f}.
+\end{equation}
+
+From period $t_S$ on, the sharing step follows the events of Section~\ref{sec:met354}. In this step, existing pairs may first end or switch their second store, and the generator then makes one attempt to start a new pair for each pair missing from $P_t$. A failed attempt, for which no second store can be drawn, is not repeated, so the number of pairs can stay below $P_t$.
+
+To start a new pair, the generator draws a manager at random among those who run one store full time and have worked full time for at least a fixed number of periods in total. The store of this manager becomes the first store of the pair. The second store $j'$ is drawn among the stores within a fixed largest distance of the first store that are not in a pair, with a probability proportional to
+
+\begin{equation}
+\label{eq:second_store}
+U^{1\{i(j',t)\, =\, 0\}}\; L(\tilde\alpha_i, \tilde\psi_{j'}).
+\end{equation}
+
+Here $U$ is a fixed factor for a vacant store. With $U > 1$, vacant stores are more likely to be taken, since a company may prefer to cover a vacancy with a sharing manager rather than take a store from another manager. The factor $L$ is that of (\ref{eq:move}) with the roles of the manager and the store exchanged, because here the store is drawn for a given manager (Appendix~\ref{sec:app_b1}).
+
+If the second store had a manager $i'$, this manager has to give it up. The manager moves to a vacant store $j''$ no farther than the distance scale $\ell$ of (\ref{eq:move}), drawn with a probability proportional to $\exp(-d_{j'j''}/\ell)\, L(\tilde\alpha_{i'}, \tilde\psi_{j''})$. If there is no such store, the manager leaves the company.
+
+The share $s$ of the first store is then drawn from $\mathcal{S} \setminus \{1\}$ (Section~\ref{sec:met311}) with the same probability for $s$ and $1 - s$, and the second store gets $1 - s$. This split stays the same until the pair ends.
+
+An existing pair ends in each period with the probability $p_E$. The manager then returns full time to the first store, and the second store stands vacant.
+
+With the probability $p_X$, an existing pair instead switches its second store. The new second store is drawn by (\ref{eq:second_store}), takes the share of the old one, and the old one stands vacant. If no new second store can be drawn, the pair stays as it is.
+
+The events of Section~\ref{sec:met354} also end pairs. A leave at either store of a pair empties both stores. A replace at one store gives that store a new manager and leaves the other store vacant.
+
+These rules provide the three comparisons of Section~\ref{sec:met314} for each share that occurs in a connected set before the last period. In the period before a pair starts, its manager runs the first store at share one, and the second store is at share one or vacant, so the start of the pair gives the first and the third comparison. Since the number of pairs grows gradually and, by (\ref{eq:final_pairs}), can reach $J/2$ only in the last period, in every earlier period some stores are in no pair, which gives the second.
+
+% LIMITATION: the rates of starting, ending and changing pairs, the time splits and the largest distance in a pair have no source in
+% data.
+
+Of the parts of the log output (\ref{eq:output}), the rules above use only the store and manager effects. The fourth sharing assumption requires that the decisions to start, end and change sharing are unrelated to the residual that remains when the first three assumptions hold. It therefore holds. The generator can break this assumption by three deviations, which follow the threats to it discussed in Section~\ref{sec:met32}.
+
+% TODO (3.2, fourth sharing assumption): three ways in which moves can be related to the residual \cite{card_2013,
+% fenizia_2022}: transitory shocks, a match component (employee and workplace), and drift (of the employee in Card et
+% al., of the office in Fenizia). With sharing: transitory shocks become luck at the start and at the end; drift becomes
+% the store trends; the match component becomes the selection on the ability eta_i at a share (a manager term, not manager
+% and store), which belongs to the third assumption.
+
+\textit{Luck at the start.} In this deviation, stores with good recent results are more likely to start sharing. For a set of periods $\mathcal T$, the generator measures the result of store $j$ by its mean log output relative to the mean log output of all stores, $\bar y_{\cdot t}$:
+
+\begin{equation}
+\label{eq:result}
+\bar y_j(\mathcal T) = \frac{1}{|\mathcal T|} \sum_{t \in \mathcal T} \left(y_{jt} - \bar y_{\cdot t}\right).
+\end{equation}
+
+The recent result in period $t$ is $\bar y_j(\mathcal T_t)$, where $\mathcal T_t = \{\max(1, t-T_H), \dots, t-1\}$ contains at most the last $T_H$ periods. It includes the noise, so a store can have good recent results by luck.
+
+The first store of a pair is drawn with a probability proportional to $\exp\big(g_1\, \bar y_j(\mathcal T_t)/\mathrm{sd}(\bar y(\mathcal T_t))\big)$, where $g_1 \ge 0$ and $\mathrm{sd}(\bar y(\mathcal T_t))$ is the standard deviation of the recent results over all stores, instead of with equal probabilities, and the probability of the second store gets the factor $\exp\big(g_2\, \bar y_{j'}(\mathcal T_t)/\mathrm{sd}(\bar y(\mathcal T_t))\big)$. With $g_2 < 0$, stores with weak recent results are more likely to be taken as second stores.
+
+\textit{Luck at the end.} In this deviation, pairs whose first store did worse since the pair started are more likely to end or to switch their second store. Let $\mathcal J_t$ be the set of the first stores of the pairs that have run for at least a fixed number of periods. For a store $j \in \mathcal J_t$ whose pair started in period $t_j$, which a switch does not change, the change of the result (\ref{eq:result}) is
+
+\begin{equation}
+\label{eq:result_change}
+\dot y_j = \bar y_j\big(\{t' \in \mathcal T_t : t' \ge t_j\}\big) - \bar y_j(\mathcal T_{t_j}).
+\end{equation}
+
+Like the recent result, this change includes the noise. It also includes the effects of changes in the manager and the share of the store, but the selection on these does not break the fourth sharing assumption, since model (\ref{eq:share_model}) accounts for them.
+
+The probabilities $p_E$ and $p_X$ of the pair are multiplied by
+
+\begin{equation}
+\label{eq:end_factor}
+\frac{\exp\!\left(g_3\, \dot y_j / \mathrm{sd}(\dot y)\right)}
+{\frac{1}{|\mathcal J_t|} \sum_{j' \in \mathcal J_t} \exp\!\left(g_3\, \dot y_{j'} / \mathrm{sd}(\dot y)\right)},
+\end{equation}
+
+where $g_3 \le 0$ is the strength of this deviation and $\mathrm{sd}(\dot y)$ is the standard deviation of $\dot y_j$ over $\mathcal J_t$. The denominator keeps the averages of $p_E$ and $p_X$ over these pairs unchanged, apart from the cap of a probability at one.
+
+\textit{Trends.} The third deviation combines different trends of the stores ($\sigma_\zeta > 0$, Section~\ref{sec:met352}) with $g_1$, $g_2$ or $g_3$. Since the results (\ref{eq:result}) contain the trends, the trends then affect the decisions on sharing. On their own, they do not, so they do not break the fourth sharing assumption.
+
+\textit{The ability to work at a share.} The start of sharing can also depend on a personal ability $\eta_i$ of the manager to work at a share. Differences in this ability break the third sharing assumption (Section~\ref{sec:met356}). The probability of the first store gets the factor $\exp(g_4\, \xi^{\eta}_i)$, where $\xi^{\eta}_i$ is the standard normal draw behind the ability (Section~\ref{sec:met356}), so with $g_4 > 0$ managers with a higher ability are more likely to start sharing.
+
+\subsection{Output}
+\label{sec:met356}
+
+The log output of store $j$ in period $t$ with the manager $i = i(j,t)$ at the share $s = s_{jt}$ follows model (\ref{eq:share_model}) with additional terms, and its residual includes the store trend of Section~\ref{sec:met352}. When the first three sharing assumptions hold, the additional terms vanish and $\theta_s = s$. The log output is
+
+\begin{equation}
+\label{eq:output}
+y_{jt} = \psi_j + \tau_t + \theta_s\,\alpha_i + \delta_s + (1-s)\,\eta_i + B(\tilde\alpha_i, s) + \varepsilon_{jt},
+\qquad \theta_s = s^{b}.
+\end{equation}
+
+Here $b$ is a fixed exponent, and the terms $B$ and $\eta_i$ are defined with the deviations below. For $b = 1$, $\theta_s = s$.
+
+For a vacant store, $i = 0$ and $s = 1$ (Section~\ref{sec:met312}), so (\ref{eq:output}) reduces to $\psi_j + \tau_t + \alpha_0 + \varepsilon_{jt}$.
+
+The residual consists of the store trend (Section~\ref{sec:met352}) and the noise, which is correlated over time within each store:
+
+\begin{equation}
+\label{eq:noise}
+\begin{aligned}
+\varepsilon_{jt} &= \zeta_j\,(t-1) + \sigma_j\left(\sqrt{1-\omega}\; \varepsilon^{S}_{jt} + \sqrt{\omega}\; \varepsilon^{M}_{i(j,t)t}\right), \\
+\varepsilon^{S}_{jt} &= \phi\, \varepsilon^{S}_{j,t-1} + \sqrt{1-\phi^2}\;\xi^{\varepsilon}_{jt}, \\
+\varepsilon^{M}_{it} &= \phi_M\, \varepsilon^{M}_{i,t-1} + \sqrt{1-\phi_M^2}\;\xi^{M}_{it},
+\end{aligned}
+\end{equation}
+
+where $\xi^{\varepsilon}_{jt}, \xi^{M}_{it} \sim N(0, 1)$ are independent. The store part $\varepsilon^{S}_{jt}$ is a first-order autoregressive process with the coefficient $\phi$ and variance one, and stays with the store. The manager part $\varepsilon^{M}_{it}$ is a process of the same kind with its own coefficient $\phi_M$. It is common to all stores of manager $i$ in period $t$ and moves with the manager; a newly hired manager starts with a fresh draw. The fraction of the noise variance due to this part is $\omega$. With $\omega > 0$, the noise is correlated between the two stores of a manager who shares and, if $\phi_M > 0$, also between the stores that a manager runs in different periods. For a vacant store, $i(j,t) = 0$ does not denote a common manager, so $\varepsilon^{M}_{i(j,t)t}$ in (\ref{eq:noise}) stands for a process that belongs to the store: it is defined like $\varepsilon^{M}_{it}$, with the coefficient $\phi$ in place of $\phi_M$ and with draws that are independent across stores and of $\varepsilon^{S}_{jt}$. The standard deviation of the noise differs across stores as
+
+\begin{equation}
+\label{eq:noise_sd}
+\log \sigma_j = \log \sigma_\varepsilon + \sigma_{\log\sigma}\,\big(\xi^{\sigma}_j - \mathrm{med}(\xi^{\sigma})\big),
+\end{equation}
+
+where $\xi^{\sigma}_j \sim N(0, 1)$ and $\mathrm{med}(\xi^{\sigma})$ is the median of $\xi^{\sigma}_j$ across stores, so $\sigma_\varepsilon$ is the noise standard deviation of the median store and $\sigma_{\log\sigma}$ sets how much this standard deviation differs across stores.
+
+The share effect is set as
+
+\begin{equation}
+\label{eq:share_effect}
+\delta_s = (1-\theta_s)\,\alpha_0 + \chi_s,
+\end{equation}
+
+for each share $s < 1$, with $\delta_1 = 0$ at full time, where $\chi_s$ is the difference from the vacancy model (\ref{eq:vacancy_model}). A negative $\chi_s$ represents an extra cost of running two stores, and a positive $\chi_s$ a smaller loss than a vacancy (Section~\ref{sec:met313}). Like $\alpha_0$, the share effect is the same in every connected set, a special case of the model of Section~\ref{sec:met313}.
+
+Without deviations, the data also meet the AKM assumptions (Section~\ref{sec:met321}). At full time, the log output is additive in the store and manager effects, these effects are constant over time, and the moves of Section~\ref{sec:met354} do not depend on the noise.
+
+The weight $\theta_s = s^b$ and the terms $B(\tilde\alpha_i, s)$ and $(1-s)\,\eta_i$ can break the first three sharing assumptions, one for each.
+
+\textit{The weight of the manager effect differs from the share.} With $b \neq 1$, the weight $s^b$ differs from the share. With $b < 1$, a manager who shares keeps more than the share $s$ of the effect. With $b = 0$ and $\chi_s = 0$, $\theta_s = 1$ and $\delta_s = 0$, so the contribution of the manager does not decline at a share.
+
+\textit{The weight of the manager effect differs between managers.} In this deviation, the weight depends on the rank $\Phi(\tilde\alpha_i)$ of the manager effect, where $\Phi$ is the standard normal cumulative distribution function. With $b = 1$, the manager keeps the weight
+
+\begin{equation}
+\label{eq:weight_rank}
+\theta_{is} = s + \kappa\, s(1-s)\,\big(2\,\Phi(\tilde\alpha_i) - 1\big)
+\end{equation}
+
+instead of $s$. With $\kappa > 0$, the best managers keep more than the share $s$ and the worst keep less. The term of (\ref{eq:output}) is
+
+\begin{equation}
+\label{eq:bend}
+B(\tilde\alpha_i, s) = (\theta_{is} - s)(\alpha_i - \bar\alpha) - \kappa\, s(1-s)\,\frac{\sigma_\alpha}{\sqrt{\pi}}.
+\end{equation}
+
+Appendix~\ref{sec:app_b2} shows that $\theta_{is}$ lies between zero and one for $|\kappa| \le 1$, and that, over all managers with standard normal $\tilde\alpha_i$ (only approximately the case in the generator, Section~\ref{sec:met353}), the term $B$ changes neither $\delta_s$ nor $\theta_s$, so only the second sharing assumption fails.
+
+\textit{A personal ability to work at a share.} Each manager has an ability $\eta_i = \sigma_\eta\,\xi^{\eta}_i$, where $\xi^{\eta}_i \sim N(0, 1)$ is drawn at hiring independently of $\alpha_i$. The smaller the share, the more the term $(1-s)\,\eta_i$ changes the log output.
+
+Figure~\ref{fig:deviations} shows how these three deviations alter the change in log output from full time to the share $s = 0.5$. Without these deviations, the change is a straight line in $\alpha_i - \bar\alpha$ with the slope $-(1-s)$. The first deviation tilts this line, the second bends it, and the third spreads the managers around it.
+
+% figure from notebook step 7 (docs/scripts/make_method_figures.py)
+\begin{figure}[hbt]
+\centering
+\includegraphics[width=\textwidth]{figs/deviations.pdf}
+\caption{Change in log output when a manager goes from full time to the share 0.5, against the manager effect relative to its mean, without deviations and with each of the three deviations that act on the output (\emph{dashed line}: no deviations). The deviations from the fourth sharing assumption do not act on the output and are described in Section~\ref{sec:met355}.}
+\label{fig:deviations}
+\end{figure}
+
+% LIMITATION: output is additive in logs at full time (no match term between a manager and a store).
+% LIMITATION: a new manager has full effect from the first period (no gradual effect after a change of manager).
+% LIMITATION: the share effect does not depend on the distance between the two stores of a manager.
+% LIMITATION: no correlation of the noise between nearby stores that do not share a manager.
+
+\section{Simulation Design}
+\label{sec:met36}
+
+% TODO: not drafted yet.
